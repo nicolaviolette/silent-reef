@@ -180,8 +180,8 @@ function stageH() {
     const own = G.tasks.filter(t => t.owner === p);
     return `<div class="tag" data-pid="${esc(p)}">${RV ? '' : avOf(p, 'ava2d')}
       <div class="plate ${act === p ? 'turn' : ''}" style="--sc:${seatColor(p)}">${esc(E.nick(G, p))}${p === G.captain ? '<svg aria-label="Leittaucher"><use href="#s-cap"/></svg>' : ''}${pearlsOf(p) ? `<span class="pearl"><i></i>${pearlsOf(p)}</span>` : ''}</div>
-      <div class="meta">${stackH(p)}<span>${G.hands[p].length} Karten</span>${G.phase === 'sos' ? (G.sos.sel[p] ? '<span>bereit</span>' : '<span>wählt …</span>') : ''}</div>
-      ${own.length ? `<div class="ttasks">${own.map(t => chipH(t)).join('')}</div>` : ''}</div>
+      <div class="meta">${stackH(p)}<span>${G.hands[p].length} Karten</span>${G.phase === 'sos' ? (G.sos.sel[p] ? '<span>bereit</span>' : '<span>wählt …</span>') : ''}</div></div>
+      ${own.length ? `<div class="tside" data-spid="${esc(p)}">${own.map(t => chipH(t)).join('')}</div>` : ''}
       ${hintH(p) ? `<div class="hint" data-hpid="${esc(p)}">${hintH(p)}</div>` : ''}`;
   }).join('');
   const ev = G.ev && G.ev.on ? `<button class="ev" data-act="grab" data-id="${G.ev.id}" style="left:${G.ev.x}%;top:${G.ev.y}%" aria-label="${G.ev.kind === 'chest' ? 'Schatztruhe' : 'Perle'} schnappen"><svg viewBox="0 0 64 64"><use href="#s-${G.ev.kind === 'chest' ? 'chest' : 'pearl'}"/></svg></button>` : '';
@@ -305,6 +305,16 @@ function placeOverlays() {
     if (!f) { const j = o.indexOf(p), s = slotFor('d0', j, o.length); f = { x: W0 * (.5 + s.pos[0] / 8.2), y: H0 * .18 }; }
     const w = el.offsetWidth, x = Math.max(4, Math.min(W0 - w - 4, f.x - w / 2)), y = Math.max(0, Math.min(H0 - el.offsetHeight - 4, f.y));
     el.style.transform = `translate(${x}px,${y}px)`;
+  });
+  box.querySelectorAll('.tside[data-spid]').forEach(el => {
+    const p = el.dataset.spid, w = el.offsetWidth, h = el.offsetHeight;
+    let c = RV && RV.screen(p, [0, .15, 0]), edge = RV && RV.screen(p, [.75, .15, 0]);
+    if (!c) { const t = box.querySelector(`.tag[data-pid="${CSS.escape(p)}"]`); const r = t && t.getBoundingClientRect(), b = box.getBoundingClientRect(); c = r ? { x: r.left - b.left + r.width / 2, y: r.top - b.top - 40 } : { x: 0, y: 0 }; edge = { x: c.x + 50 }; }
+    if (W0 < 620) { const t = box.querySelector(`.tag[data-pid="${CSS.escape(p)}"]`); if (t) { const m = /translate\(([-\d.]+)px,\s*([-\d.]+)px\)/.exec(t.style.transform || ''); if (m) { const tx = +m[1] + t.offsetWidth / 2 - w / 2, ty = +m[2] + t.offsetHeight + 2; el.style.transform = `translate(${Math.max(2, Math.min(W0 - w - 2, tx))}px,${Math.min(H0 - h - 2, ty)}px)`; return; } } }
+    const dx = Math.max(34, Math.abs(edge.x - c.x)) + 6;
+    let x = c.x + dx; if (x + w > W0 - 4) x = c.x - dx - w;
+    x = Math.max(4, Math.min(W0 - w - 4, x));
+    el.style.transform = `translate(${x}px,${Math.max(4, Math.min(H0 - h - 4, c.y - h / 2))}px)`;
   });
   box.querySelectorAll('.hint[data-hpid]').forEach(el => {
     const p = el.dataset.hpid; let h = RV && RV.head(p);

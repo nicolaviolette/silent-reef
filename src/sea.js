@@ -20,4 +20,6 @@
   for (let i = 0; i < 18; i++) { const s = 4 + r() * 12; bh += `<i class="bub" style="left:${(r() * 100).toFixed(1)}%;width:${s.toFixed(0)}px;height:${s.toFixed(0)}px;animation-duration:${(9 + r() * 10).toFixed(1)}s;animation-delay:${(-r() * 18).toFixed(1)}s"></i>`; }
   for (let i = 0; i < 14; i++) { const s = 6 + r() * 16, x = i % 2 ? 6 + r() * 6 : 88 + r() * 6; bh += `<i class="bub" style="left:${x.toFixed(1)}%;width:${s.toFixed(0)}px;height:${s.toFixed(0)}px;animation-duration:${(5 + r() * 2).toFixed(1)}s;animation-delay:${(-(i % 7) * .25).toFixed(2)}s"></i>`; }
   Bb.innerHTML = bh;
+  let sh = ''; for (let i = 0; i < 40; i++) { const sz = 1.5 + r() * 2.5; sh += `<i class="snow" style="left:${(r() * 100).toFixed(1)}%;width:${sz.toFixed(1)}px;height:${sz.toFixed(1)}px;opacity:${(.3 + r() * .5).toFixed(2)};animation-duration:${(28 + r() * 30).toFixed(0)}s;animation-delay:${(-r() * 50).toFixed(0)}s"></i>`; }
+  document.getElementById('snow').innerHTML = sh;
 })();

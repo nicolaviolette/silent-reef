@@ -15,9 +15,14 @@ button{cursor:pointer}
 :focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
 /* ---------- sea ---------- */
 #sea{position:fixed;inset:0;z-index:0;overflow:hidden;background:linear-gradient(180deg,#0d7aa6 0%,#08597f 22%,#053a5c 55%,#021a2e 100%)}
-.ray{position:absolute;top:-10%;height:125%;background:linear-gradient(180deg,rgba(200,245,255,.22),rgba(200,245,255,0) 72%);transform:skewX(-14deg);animation:ray 11s ease-in-out infinite alternate}
-@keyframes ray{from{opacity:.25}to{opacity:.9}}
-.surf{position:absolute;left:0;right:0;top:0;height:9vh;background:repeating-radial-gradient(ellipse 60px 12px at 50% 0,rgba(220,250,255,.16) 0 30%,transparent 31% 100%);opacity:.6}
+.sunglow{position:absolute;left:-10%;right:-10%;top:-30vh;height:70vh;background:radial-gradient(ellipse 60% 55% at 50% 30%,rgba(190,240,255,.35),rgba(120,210,240,.08) 55%,transparent 75%)}
+.caus{position:absolute;left:-50%;top:-20%;width:200%;height:70%;opacity:.22;-webkit-mask-image:linear-gradient(#000 0%,#000 30%,transparent 100%);mask-image:linear-gradient(#000 0%,#000 30%,transparent 100%);background:radial-gradient(ellipse 46px 22px at 30% 40%,rgba(230,252,255,.9),transparent 70%) 0 0/140px 90px,radial-gradient(ellipse 30px 18px at 70% 70%,rgba(230,252,255,.8),transparent 70%) 0 0/110px 120px;animation:caus 26s linear infinite alternate}
+.caus.c2{opacity:.16;background-size:170px 110px,130px 150px;animation-duration:34s;animation-direction:alternate-reverse}
+@keyframes caus{from{transform:translate(0,0) rotate(0deg)}to{transform:translate(12%,4%) rotate(3deg)}}
+#snow{position:absolute;inset:0}
+.snow{position:absolute;width:3px;height:3px;border-radius:50%;background:rgba(230,250,255,.55);animation:snow linear infinite}
+@keyframes snow{from{transform:translate(0,-5vh)}to{transform:translate(4vw,105vh)}}
+.bed.far{height:34vh;opacity:.9}.bed.mid{height:30vh}.bed.near{height:36vh}
 .swim{position:absolute;left:0;will-change:transform;animation:swimL linear infinite}
 .swim.r{animation-name:swimR}
 @keyframes swimL{from{transform:translateX(112vw)}to{transform:translateX(-30vw)}}
@@ -304,3 +309,8 @@ td.n{text-align:right;font-family:Fredoka,Nunito,sans-serif;white-space:nowrap}
 .trick{min-height:96px}
 @media(max-width:700px){.meta{font-size:11px;gap:5px}.meta>span:not(.pearl){white-space:nowrap}.tstack{white-space:nowrap}}
 .padhint[hidden]{display:none}
+.tside{position:absolute;left:0;top:0;z-index:3;display:flex;flex-direction:column;gap:5px;width:112px;will-change:transform}
+.tside .tchip{max-width:none;width:100%;padding:4px 6px 5px;font-size:11px}
+.tside .tchip .lb{max-width:100%;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.15}
+.tside .tv{flex-wrap:wrap;justify-content:center}
+@media(max-width:700px){.tside{width:auto;max-width:96px;flex-direction:row;flex-wrap:wrap;justify-content:center}.tside .tchip{width:auto}.tside .tchip{padding:3px}.tside .tchip .lb{display:none}.tside .tv .card{--cw:16px}.tside .tv .card .v{font-size:9px}.tside .tv .ic{width:13px;height:13px}.tside .tv .tt{font-size:10px}}
