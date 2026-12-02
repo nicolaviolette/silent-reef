@@ -722,7 +722,7 @@ function cleanStrokes(d) {
 }
 
 /* ---------- actions ---------- */
-const AVS = ['d0', 'd1', 'd2', 'd3', 'd4', 'd5', 'd6', 'd7', 'ray', 'shark', 'whale'];
+const AVS = ['d0', 'd1', 'd2', 'd3', 'd4', 'd5', 'd6', 'd7', 'ray', 'shark', 'whale', 'axolotl', 'octopus', 'seahorse', 'crab', 'clownfish', 'turtle'];
 function apply(s, a, p) {
   const inGame = s.seats.includes(p), isHost = p === s.host;
   const need = c => { if (!c) err('Das geht gerade nicht.'); };
@@ -856,6 +856,30 @@ if (typeof module !== 'undefined') module.exports = E;
 </script>
 <script>
 {
+/* ---------- the living sea ---------- */
+(() => {
+  let seed = 7; const r = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const F = document.getElementById('fishes'), Bb = document.getElementById('bubs');
+  const add = html => F.insertAdjacentHTML('beforeend', html);
+  const fishCols = ['#ff8a3d', '#ffd23f', '#5fd0ff', '#ff7eb6', '#9cf0c9', '#c8a6ff'];
+  const school = Array.from({ length: 11 }, (_, i) => `<svg width="22" height="11" style="position:absolute;left:${(i % 4) * 26 + r() * 8}px;top:${Math.floor(i / 4) * 16 + r() * 6}px;color:#2b7896"><use href="#fish1"/></svg>`).join('');
+  add(`<div class="swim" style="top:18%;animation-duration:58s;animation-delay:-20s"><span class="bob" style="position:relative;width:120px;height:60px">${school}</span></div>`);
+  add(`<div class="swim r" style="top:58%;animation-duration:70s;animation-delay:-48s"><span class="bob" style="position:relative;width:120px;height:60px">${school.replaceAll('#2b7896', '#21698a')}</span></div>`);
+  add(`<div class="swim r" style="top:30%;animation-duration:95s;animation-delay:-30s;opacity:.5"><span class="bob" style="animation-duration:6s"><svg width="260" height="120" style="color:#0a3a57"><use href="#manta"/></svg></span></div>`);
+  for (let i = 0; i < 20; i++) {
+    const near = i % 3 === 0, size = near ? 70 + r() * 50 : 30 + r() * 34, top = 8 + r() * 70;
+    const c = fishCols[i % fishCols.length], dir = r() < .5 ? '' : ' r', sym = i % 4 === 1 ? 'fish2' : 'fish1';
+    const op = near ? .95 : .55, dur = (near ? 26 : 40) + r() * 30, del = -r() * dur;
+    const tint = near ? c : `color-mix(in srgb,${c} 45%,#0d5f84)`;
+    add(`<div class="swim${dir}" style="top:${top}%;animation-duration:${dur.toFixed(1)}s;animation-delay:${del.toFixed(1)}s;opacity:${op}"><span class="bob" style="animation-duration:${(2.4 + r() * 2).toFixed(1)}s"><svg width="${size.toFixed(0)}" height="${(size * (sym === 'fish2' ? .9 : .5)).toFixed(0)}" style="color:${tint}"><use href="#${sym}"/></svg></span></div>`);
+  }
+  [[14, 40, '#ff9fd0'], [84, 50, '#b7a0ff']].forEach(([x, y, c], i) => add(`<div class="jelly" style="left:${x}%;top:${y}%;opacity:.55;animation-delay:${-i * 9}s"><svg width="38" height="70" style="color:${c}"><use href="#jel"/></svg></div>`));
+  let bh = '';
+  for (let i = 0; i < 18; i++) { const s = 4 + r() * 12; bh += `<i class="bub" style="left:${(r() * 100).toFixed(1)}%;width:${s.toFixed(0)}px;height:${s.toFixed(0)}px;animation-duration:${(9 + r() * 10).toFixed(1)}s;animation-delay:${(-r() * 18).toFixed(1)}s"></i>`; }
+  for (let i = 0; i < 14; i++) { const s = 6 + r() * 16, x = i % 2 ? 6 + r() * 6 : 88 + r() * 6; bh += `<i class="bub" style="left:${x.toFixed(1)}%;width:${s.toFixed(0)}px;height:${s.toFixed(0)}px;animation-duration:${(5 + r() * 2).toFixed(1)}s;animation-delay:${(-(i % 7) * .25).toFixed(2)}s"></i>`; }
+  Bb.innerHTML = bh;
+})();
+
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1108,7 +1132,7 @@ const R3 = (() => {
       gl.bindBuffer(gl.ARRAY_BUFFER, b.pb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(g.p), gl.STATIC_DRAW);
       gl.bindBuffer(gl.ARRAY_BUFFER, b.nb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(g.n), gl.STATIC_DRAW);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, b.ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(g.ix), gl.STATIC_DRAW); return b; };
-    const MESH = { sph: upload(sphere()), tub: upload(tube(1, 1)), tap: upload(tube(1, .7)), con: upload(cone()), box: upload(box()) };
+    const MESH = { sph: upload(sphere()), tub: upload(tube(1, 1)), tap: upload(tube(1, .7)), thn: upload(tube(1, .15)), con: upload(cone()), box: upload(box()) };
     gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK);
     gl.disable(gl.CULL_FACE);
     return { gl, U, aP, aN, MESH, canvas };
@@ -1205,7 +1229,76 @@ const R3 = (() => {
     root.size = 1.3; root.headY = .95; root.bubbleAt = [0, .7, .35]; root.turn = 1; root.spout = 1;
     return root;
   }
-  const build = (av, seat) => av === 'ray' ? ray(seat) : av === 'shark' ? shark(seat) : av === 'whale' ? whale(seat) : diver(av, seat);
+
+  function axolotl(seat) {
+    const pk = '#ff9fc0', dk = '#ff3f72', bel = '#ffd0df';
+    const gill = (side, k) => G([side * .38, .18 + k * .1 - .1, .2], [0, 0, side * (.9 - k * .45)], [N('tap', dk, [0, 0, 0], [.035, .32, .035], [0, 0, side * -1.2]), N('sph', dk, [side * .28, .1, 0], [.06, .05, .05]), N('sph', dk, [side * .18, .05, 0], [.05, .04, .04])]);
+    const gills = [0, 1, 2].flatMap(k => [gill(-1, k), gill(1, k)]);
+    const leg = (x, z) => G([x, -.25, z], [0, 0, 0], [N('tap', pk, [0, 0, 0], [.06, .22, .06], [0, 0, x > 0 ? -.5 : .5])]);
+    const tail = G([0, 0, -.7], [0, 0, 0], [N('sph', pk, [0, 0, -.25], [.12, .2, .4]), N('sph', bel, [0, .1, -.3], [.03, .14, .38])]);
+    const head = G([0, .05, .45], [0, 0, 0], [N('sph', pk, [0, 0, 0], [.4, .3, .32]), ...gills, eye(-.2, .1, .26, .05, '#1a1a1a'), eye(.2, .1, .26, .05, '#1a1a1a'), N('sph', '#c44a6e', [0, -.08, .3], [.16, .02, .03]), N('sph', '#ff9ab5', [-.25, -.05, .22], [.05, .03, .02]), N('sph', '#ff9ab5', [.25, -.05, .22], [.05, .03, .02])]);
+    const root = G([0, 0, 0], [-.45, 0, 0], [N('sph', pk, [0, 0, 0], [.26, .24, .6]), N('sph', bel, [0, -.1, .05], [.2, .15, .5]), N('sph', seat, [0, .2, -.1], [.1, .05, .2]), head, tail, leg(-.2, .25), leg(.2, .25), leg(-.2, -.3), leg(.2, -.3)]);
+    root.anim = (t, k) => { tail.r[1] = Math.sin(t * 2.2) * .5 * k; head.r[1] = Math.sin(t * 1.1) * .15; gills.forEach((g, i) => { g.r[0] = Math.sin(t * 3 + i) * .25; }); };
+    root.size = .8; root.headY = .55; root.bubbleAt = [0, .25, .7];
+    return root;
+  }
+  function octopus(seat) {
+    const c = '#b85cff', l = '#d9a8ff';
+    const arms = Array.from({ length: 8 }, (_, i) => { const a = i / 8 * Math.PI * 2 + .2, col = i % 2 ? c : '#a94cf0';
+      const segs = Array.from({ length: 6 }, (_, s) => N('sph', s === 5 ? l : col, [0, 0, 0], [.1 - s * .012, .1 - s * .012, .1 - s * .012]));
+      const g = G([Math.cos(a) * .26, -.22, Math.sin(a) * .26], [0, -a, 0], segs); g.segs = segs; return g; });
+    const mantle = G([0, .25, 0], [0, 0, 0], [N('sph', c, [0, .1, -.05], [.45, .55, .45]), N('sph', l, [-.2, .45, .1], [.08, .06, .06]), N('sph', l, [.25, .3, .15], [.06, .05, .05]), N('sph', seat, [0, .5, -.2], [.12, .05, .12])]);
+    const root = G([0, 0, 0], [0, 0, 0], [mantle, ...arms, eye(-.18, .2, .38, .1), eye(.18, .2, .38, .1), N('sph', '#7a2aa8', [0, .02, .42], [.08, .03, .03])]);
+    root.anim = (t, k) => { arms.forEach((g, i) => { let x = 0, y = 0, ang = -1.25; g.segs.forEach((sg, s) => { sg.p = [x, y, 0]; ang += .32 + Math.sin(t * 2.2 + i * .9 + s * .5) * .18 * k; x += Math.cos(ang) * .12 * (1 - s * .07); y -= Math.sin(-ang) * -.12 * (1 - s * .07) * -1; }); }); mantle.s[1] = 1 + Math.sin(t * 2) * .05; };
+    root.size = 1.05; root.headY = .95; root.bubbleAt = [0, .1, .42];
+    return root;
+  }
+  function seahorse(seat) {
+    const c = '#ffb02e', d = '#f08a00';
+    const tailSeg = Array.from({ length: 7 }, (_, i) => { const a = i * .55; return N('sph', i % 2 ? c : d, [Math.sin(a) * .15 * (i / 3), -.5 - i * .1 + (i > 3 ? (i - 3) * .06 : 0), -Math.cos(a) * .05 + (i > 3 ? (i - 3) * .07 : 0)], [.13 - i * .014, .1, .13 - i * .014]); });
+    const fin = G([0, 0, -.18], [0, 0, 0], [N('sph', '#ffe08a', [0, 0, -.05], [.03, .16, .1])]);
+    const head = G([0, .5, .05], [-.4, 0, 0], [N('sph', c, [0, 0, 0], [.17, .18, .18]), N('tub', c, [0, -.02, .12], [.05, .26, .05], [Math.PI / 2 - .2, 0, 0]), N('con', d, [0, .14, -.06], [.05, .14, .05], [-.4, 0, 0]), eye(-.12, .04, .08, .045), eye(.12, .04, .08, .045)]);
+    const root = G([0, 0, 0], [0, 0, 0], [N('sph', c, [0, .15, 0], [.2, .32, .2]), N('sph', '#ffe08a', [0, .1, .1], [.13, .25, .12]), N('sph', c, [0, -.25, -.03], [.16, .25, .16]), N('sph', seat, [0, .22, -.18], [.06, .12, .04]), ...tailSeg, fin, head]);
+    root.anim = (t, k) => { fin.r[1] = Math.sin(t * 9) * .5 * k; head.r[0] = -.4 + Math.sin(t * 1.2) * .1; };
+    root.size = 1.15; root.headY = .85; root.bubbleAt = [0, .48, .45]; root.turn = 1;
+    return root;
+  }
+  function crab(seat) {
+    const c = '#ff5a3c', l = '#ffa07a';
+    const claw = side => G([side * .42, .02, .22], [0, 0, 0], [N('sph', c, [side * .08, .07, .05], [.07, .07, .07]), N('sph', c, [side * .16, .14, .1], [.07, .07, .07]), N('sph', c, [side * .26, .24, .16], [.17, .13, .12]), N('sph', l, [side * .33, .31, .22], [.07, .05, .06])]);
+    const L = claw(-1), R = claw(1);
+    const legs = []; [-1, 1].forEach(sd => [0, 1, 2].forEach(k => legs.push(G([sd * .42, -.05, .05 - k * .17], [0, 0, 0], [N('thn', c, [0, 0, 0], [.04, .4, .04], [0, 0, sd * -.9])]))));
+    const stalk = side => G([side * .12, .18, .25], [0, 0, 0], [N('tub', c, [0, .18, 0], [.025, .18, .025]), eye(0, .22, .02, .06)]);
+    const root = G([0, 0, 0], [0, 0, 0], [N('sph', c, [0, 0, 0], [.5, .22, .36]), N('sph', l, [0, -.08, .05], [.42, .14, .3]), N('sph', seat, [0, .18, -.05], [.15, .05, .12]), N('sph', '#b8321e', [0, -.02, .35], [.12, .03, .03]), L, R, ...legs, stalk(-1), stalk(1)]);
+    root.anim = (t, k) => { L.r[2] = Math.sin(t * 3) * .25 * k; R.r[2] = -Math.sin(t * 3 + 1) * .25 * k; L.kids[3].p[1] = .31 + Math.max(0, Math.sin(t * 6)) * .06; R.kids[3].p[1] = .31 + Math.max(0, Math.sin(t * 6 + 2)) * .06; legs.forEach((g, i) => g.r[0] = Math.sin(t * 5 + i) * .15); };
+    root.size = .6; root.headY = .65; root.bubbleAt = [0, .1, .4];
+    return root;
+  }
+  function clownfish(seat) {
+    const o = '#ff7a1a', w = '#ffffff', b = '#1d1d1d';
+    const band = z => [N('sph', b, [0, 0, z], [.31, .37, .08]), N('sph', w, [0, 0, z], [.315, .375, .06])];
+    const tail = G([0, 0, -.55], [0, 0, 0], [N('sph', o, [0, 0, -.18], [.04, .28, .2]), N('sph', b, [0, 0, -.33], [.035, .26, .05])]);
+    const fin = side => G([side * .25, -.08, .15], [0, 0, 0], [N('sph', o, [side * .12, 0, -.05], [.14, .03, .1])]);
+    const F1 = fin(-1), F2 = fin(1);
+    const root = G([0, 0, 0], [0, 0, 0], [N('sph', o, [0, 0, 0], [.3, .36, .6]), ...band(.28), ...band(-.05), ...band(-.38), N('sph', o, [0, .35, -.05], [.03, .14, .3]), N('sph', seat, [0, .3, .18], [.08, .04, .08]), tail, F1, F2, eye(-.17, .08, .44, .075), eye(.17, .08, .44, .075), N('sph', '#c4401a', [0, -.12, .56], [.07, .03, .03])]);
+    root.anim = (t, k) => { tail.r[1] = Math.sin(t * 4) * .45 * k; F1.r[1] = Math.sin(t * 7) * .5; F2.r[1] = -Math.sin(t * 7) * .5; };
+    root.size = .85; root.headY = .6; root.bubbleAt = [0, -.1, .6]; root.turn = 1;
+    return root;
+  }
+  function turtle(seat) {
+    const g = '#3f9a62', s = '#7cc893', sh = '#2c6e48';
+    const flip = (x, z, front) => G([x, -.05, z], [0, 0, 0], [N('sph', s, [x > 0 ? .22 : -.22, 0, 0], [front ? .32 : .2, .05, front ? .14 : .12], [0, x > 0 ? .4 : -.4, 0])]);
+    const FL = flip(-.45, .3, 1), FR = flip(.45, .3, 1), BL = flip(-.38, -.35), BR = flip(.38, -.35);
+    const head = G([0, .02, .62], [0, 0, 0], [N('sph', s, [0, 0, .12], [.2, .17, .22]), eye(-.12, .06, .28, .05), eye(.12, .06, .28, .05), N('sph', '#2e5e3e', [0, -.05, .32], [.08, .02, .02])]);
+    const plates = [[0, .3, 0], [-.22, .24, .15], [.22, .24, .15], [-.22, .24, -.18], [.22, .24, -.18]].map(p => N('sph', sh, p, [.15, .06, .14]));
+    const root = G([0, 0, 0], [0, 0, 0], [N('sph', g, [0, .05, 0], [.55, .3, .62]), N('sph', '#e8d9a8', [0, -.1, 0], [.5, .12, .56]), ...plates, N('sph', seat, [0, .34, 0], [.08, .04, .08]), head, FL, FR, BL, BR]);
+    root.anim = (t, k) => { const a = Math.sin(t * 1.8) * .5 * k; FL.r[2] = a; FR.r[2] = -a; FL.r[1] = a * .5; FR.r[1] = -a * .5; BL.r[1] = -a * .4; BR.r[1] = a * .4; head.r[1] = Math.sin(t * .8) * .25; };
+    root.size = .8; root.headY = .6; root.bubbleAt = [0, .05, .9]; root.turn = 1;
+    return root;
+  }
+  const MODELS = { ray, shark, whale, axolotl, octopus, seahorse, crab, clownfish, turtle };
+  const build = (av, seat) => MODELS[av] ? MODELS[av](seat) : diver(av, seat);
+  const turns = av => { const n = MODELS[av]; return !!(n && n('#fff').turn); };
 
   /* ---- renderer instance ---- */
   function view(canvas, opts = {}) {
@@ -1278,7 +1371,7 @@ const R3 = (() => {
     function feet(id) { const e = chars.get(id); return e ? screen(id, [0, -(e.node.size * .85), 0]) : null; }
     return { set, frame, pulse, head, feet, screen, canvas, has: id => chars.has(id) };
   }
-  return { view, DIVERS };
+  return { view, DIVERS, turns };
 })();
 
 /* ---------- avatars: divers with different faces, ray, shark, whale ---------- */
@@ -1292,7 +1385,7 @@ const DIV = {
   d6: { skin: '#d39a6a', hair: '#9aa3ad', st: 'short', beard: 1, mask: '#5fa8ff', name: 'Taucher grau' },
   d7: { skin: '#a86b45', hair: '#2a1a12', st: 'bun', mask: '#c79bff', name: 'Taucher Zopf' },
 };
-const AVNAME = id => DIV[id] ? DIV[id].name : { ray: 'Rochen', shark: 'Hai', whale: 'Wal' }[id] || 'Taucher';
+const AVNAME = id => DIV[id] ? DIV[id].name : { ray: 'Rochen', shark: 'Hai', whale: 'Wal', axolotl: 'Axolotl', octopus: 'Oktopus', seahorse: 'Seepferdchen', crab: 'Krabbe', clownfish: 'Clownfisch', turtle: 'Schildkröte' }[id] || 'Taucher';
 function avSVG(id, ring, cls = '') {
   ring = ring || '#7ee0ff';
   const bg = `<circle cx="50" cy="50" r="48" fill="#0b3a58" stroke="${ring}" stroke-width="4"/>`;
@@ -1316,6 +1409,18 @@ function avSVG(id, ring, cls = '') {
     body = `<path d="M50 26c12 0 30 10 44 30-14 0-28 4-36 14l-8 22-8-22c-8-10-22-14-36-14 14-20 32-30 44-30Z" fill="#6d93b0"/><path d="M50 40c8 0 16 6 22 16-8 2-14 6-18 12h-8c-4-6-10-10-18-12 6-10 14-16 22-16Z" fill="#c9dbe8"/><circle cx="42" cy="44" r="5" fill="#fff"/><circle cx="58" cy="44" r="5" fill="#fff"/><circle cx="43" cy="45" r="2.4" fill="#10202c"/><circle cx="57" cy="45" r="2.4" fill="#10202c"/><path d="M44 56q6 5 12 0" stroke="#10202c" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M50 90v8" stroke="#6d93b0" stroke-width="3" stroke-linecap="round"/>`;
   } else if (id === 'shark') {
     body = `<path d="M50 14l12 24H38Z" fill="#7d8fa3"/><ellipse cx="50" cy="56" rx="34" ry="28" fill="#7d8fa3"/><path d="M18 62c8 14 20 21 32 21s24-7 32-21c-10 6-20 8-32 8s-22-2-32-8Z" fill="#eef3f7"/><circle cx="36" cy="48" r="5.5" fill="#fff"/><circle cx="64" cy="48" r="5.5" fill="#fff"/><circle cx="37" cy="49" r="2.8" fill="#10202c"/><circle cx="63" cy="49" r="2.8" fill="#10202c"/><path d="M30 64q20 12 40 0" fill="#7a1f2b"/><path d="M32 64l4 5 4-4 4 5 4-5 4 5 4-5 4 4 4-5" stroke="#fff" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M22 52l-6-2M22 57l-6 0" stroke="#5d6d80" stroke-width="2" stroke-linecap="round"/>`;
+  } else if (id === 'axolotl') {
+    body = `<g stroke="#ff5f8f" stroke-width="5" stroke-linecap="round"><path d="M22 40l-12-8M20 50l-14-2M22 60l-12 6M78 40l12-8M80 50l14-2M78 60l12 6"/></g><ellipse cx="50" cy="52" rx="30" ry="24" fill="#ffb6cb"/><ellipse cx="50" cy="62" rx="20" ry="10" fill="#ffd9e4"/><circle cx="38" cy="46" r="4" fill="#1a1a1a"/><circle cx="62" cy="46" r="4" fill="#1a1a1a"/><circle cx="39" cy="45" r="1.3" fill="#fff"/><circle cx="63" cy="45" r="1.3" fill="#fff"/><path d="M40 58q10 7 20 0" stroke="#c44a6e" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="30" cy="56" r="4" fill="#ff8fb0" opacity=".7"/><circle cx="70" cy="56" r="4" fill="#ff8fb0" opacity=".7"/>`;
+  } else if (id === 'octopus') {
+    body = `<g fill="none" stroke="#a94cf0" stroke-width="8" stroke-linecap="round"><path d="M30 66c-8 8-6 18 2 20M42 70c-4 10 0 18 6 18M58 70c4 10 0 18-6 18M70 66c8 8 6 18-2 20"/></g><ellipse cx="50" cy="44" rx="27" ry="28" fill="#b85cff"/><circle cx="40" cy="48" r="7" fill="#fff"/><circle cx="60" cy="48" r="7" fill="#fff"/><circle cx="41" cy="49" r="3.4" fill="#10202c"/><circle cx="61" cy="49" r="3.4" fill="#10202c"/><path d="M45 60q5 4 10 0" stroke="#5a1f80" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="40" cy="30" r="3" fill="#d9a8ff"/><circle cx="58" cy="26" r="2.4" fill="#d9a8ff"/>`;
+  } else if (id === 'seahorse') {
+    body = `<path d="M52 22c12 0 18 8 16 16l10 2-10 6c-2 10-6 16-8 26 0 8 8 10 6 16-2 6-12 6-14-2" fill="none" stroke="#ffb02e" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><path d="M44 40c-6 6-6 14 0 18" stroke="#ffe08a" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M54 16l4-6 4 6 4-5 2 8" fill="#f08a00"/><circle cx="58" cy="30" r="3.6" fill="#10202c"/><circle cx="59" cy="29" r="1.2" fill="#fff"/>`;
+  } else if (id === 'crab') {
+    body = `<g stroke="#ff5a3c" stroke-width="5" stroke-linecap="round"><path d="M26 62l-12 8M26 68l-12 12M74 62l12 8M74 68l12 12M34 46l-10-14M66 46l10-14M44 40v-10M56 40v-10"/></g><circle cx="20" cy="28" r="10" fill="#ff5a3c"/><circle cx="80" cy="28" r="10" fill="#ff5a3c"/><path d="M14 22l6 6M86 22l-6 6" stroke="#ffa07a" stroke-width="3"/><ellipse cx="50" cy="60" rx="28" ry="18" fill="#ff5a3c"/><ellipse cx="50" cy="66" rx="20" ry="8" fill="#ffa07a"/><circle cx="44" cy="28" r="5" fill="#fff"/><circle cx="56" cy="28" r="5" fill="#fff"/><circle cx="44" cy="28" r="2.4" fill="#10202c"/><circle cx="56" cy="28" r="2.4" fill="#10202c"/><path d="M44 62q6 5 12 0" stroke="#b8321e" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+  } else if (id === 'clownfish') {
+    body = `<path d="M80 50l14-14v28Z" fill="#ff7a1a" stroke="#1d1d1d" stroke-width="2"/><ellipse cx="48" cy="50" rx="34" ry="24" fill="#ff7a1a"/><path d="M30 28c-4 14-4 30 0 44M50 26c-3 16-3 32 0 48M68 30c-3 12-3 28 0 40" stroke="#fff" stroke-width="7" fill="none"/><circle cx="24" cy="46" r="5" fill="#fff"/><circle cx="23" cy="46" r="2.6" fill="#10202c"/><path d="M14 56q5 3 9 0" stroke="#c4401a" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+  } else if (id === 'turtle') {
+    body = `<ellipse cx="22" cy="40" rx="12" ry="7" fill="#7cc893" transform="rotate(-30 22 40)"/><ellipse cx="78" cy="40" rx="12" ry="7" fill="#7cc893" transform="rotate(30 78 40)"/><ellipse cx="26" cy="72" rx="9" ry="6" fill="#7cc893"/><ellipse cx="74" cy="72" rx="9" ry="6" fill="#7cc893"/><ellipse cx="50" cy="58" rx="28" ry="22" fill="#3f9a62"/><path d="M38 50l12-8 12 8-4 14H42Z" fill="#2c6e48"/><circle cx="50" cy="28" r="12" fill="#7cc893"/><circle cx="45" cy="26" r="2.6" fill="#10202c"/><circle cx="55" cy="26" r="2.6" fill="#10202c"/><path d="M45 32q5 4 10 0" stroke="#2e5e3e" stroke-width="2" fill="none" stroke-linecap="round"/>`;
   } else {
     body = `<path d="M50 24c-4-8-10-10-14-8M50 24c4-8 10-10 14-8M50 24v-8" stroke="#bfefff" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M14 60c0-20 16-32 36-32s36 12 36 32-16 26-36 26S14 80 14 60Z" fill="#3f7fd1"/><path d="M20 66c8 12 18 16 30 16s22-4 30-16" fill="#a9d2ff"/><path d="M28 72h44M32 77h36" stroke="#3f7fd1" stroke-width="2"/><circle cx="34" cy="54" r="4.5" fill="#fff"/><circle cx="66" cy="54" r="4.5" fill="#fff"/><circle cx="35" cy="55" r="2.3" fill="#10202c"/><circle cx="65" cy="55" r="2.3" fill="#10202c"/><path d="M40 64q10 7 20 0" stroke="#10202c" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="28" cy="62" r="3" fill="#ff9fb8" opacity=".7"/><circle cx="72" cy="62" r="3" fill="#ff9fb8" opacity=".7"/>`;
   }
@@ -1529,7 +1634,7 @@ function saveNick() {
   LS.set('tc-nick', v); return v;
 }
 function startLocal(n) {
-  const ids = ['L1', 'L2', 'L3', 'L4', 'L5'].slice(0, n), names = ['Ada', 'Ben', 'Cleo', 'Dana', 'Emil'], avs = [myAv(), 'shark', 'd3', 'whale', 'ray'];
+  const ids = ['L1', 'L2', 'L3', 'L4', 'L5'].slice(0, n), names = ['Ada', 'Ben', 'Cleo', 'Dana', 'Emil'], avs = [myAv(), 'axolotl', 'crab', 'clownfish', 'turtle'];
   const g = E.newGame('PROBE', ids[0], LS.get('tc-nick') || names[0], avs[0]);
   ids.slice(1).forEach((p, i) => E.apply(g, { type: 'join', nick: names[i + 1], av: avs[i + 1] }, p));
   LOCAL = true; CODE = 'PROBE'; G = g; VIEW = ids[0]; AUTO = true; render();
@@ -1866,14 +1971,14 @@ function meH(me) {
 let RV = null, RV2 = null;
 try { RV = R3.view(document.getElementById('gl'), { cam: { eye: [0, 1.2, 6.6], at: [0, .15, 0], fov: .6 } }); } catch (e) { RV = null; }
 try { RV2 = R3.view(document.getElementById('gl2'), { cam: { eye: [0, .45, 4.4], at: [0, .25, 0], fov: .56 } }); } catch (e) { RV2 = null; }
-const SCALE = { ray: 1, shark: .95, whale: .8 };
+const SCALE = { ray: 1, shark: .95, whale: .8, axolotl: 1.15, octopus: .9, seahorse: 1.35, crab: 1.35, clownfish: 1.15, turtle: 1.05 };
 function slotFor(av, j, k, spread = 1) {
   const box = $('#stagebox') || $('#aqua'), narrow = box && box.clientWidth < 620;
   const a = k === 1 ? 0 : (-1 + 2 * j / (k - 1)) * (k === 2 ? .7 : .95) * spread;
-  const x = Math.sin(a) * (narrow ? 1.9 : 3.4), z = -Math.cos(a) * 1.2 + .2, turn = av === 'shark' || av === 'whale';
+  const x = Math.sin(a) * (narrow ? 1.9 : 3.4), z = -Math.cos(a) * 1.2 + .2, turn = R3.turns(av);
   const lift = narrow && k > 2 && j % 2 ? .55 : 0;
   const s = (SCALE[av] || 1) * (narrow ? .62 : .82) * (av[0] === 'd' ? .9 : 1);
-  return { pos: [x, (av === 'ray' ? 1.45 : av === 'whale' ? 1.5 : 1.4) + lift, z], yaw: turn ? (x < -.3 ? .95 : x > .3 ? -.95 : .7) : -x * .1, scale: s };
+  return { pos: [x, (av === 'ray' ? 1.45 : av === 'whale' ? 1.5 : av === 'axolotl' ? 1.15 : av === 'crab' ? 1.6 : 1.4) + lift, z], yaw: turn ? (x < -.3 ? .95 : x > .3 ? -.95 : .7) : -x * .1, scale: s };
 }
 function sync3d() {
   if (RV) {
@@ -1885,7 +1990,7 @@ function sync3d() {
   if (RV2) {
     const me = who(), av = G && G.players[me] ? G.players[me].av : myAv();
     const c = G && G.seats.includes(me) ? seatColor(me) : '#7ee0ff';
-    RV2.set([{ id: 'me', av, color: c, pos: [0, av === 'whale' ? .45 : .3, 0], yaw: av === 'shark' || av === 'whale' ? .8 : 0, scale: av === 'whale' ? .8 : 1, active: G && curActor() === me }]);
+    RV2.set([{ id: 'me', av, color: c, pos: [0, av === 'whale' ? .45 : av === 'crab' ? .6 : .3, 0], yaw: R3.turns(av) ? .8 : 0, scale: (SCALE[av] || 1) * (av === 'whale' ? 1 : .95), active: G && curActor() === me }]);
   }
 }
 function fitCanvas(cv, el) {

@@ -338,7 +338,7 @@ function cleanStrokes(d) {
 }
 
 /* ---------- actions ---------- */
-const AVS = ['d0', 'd1', 'd2', 'd3', 'd4', 'd5', 'd6', 'd7', 'ray', 'shark', 'whale'];
+const AVS = ['d0', 'd1', 'd2', 'd3', 'd4', 'd5', 'd6', 'd7', 'ray', 'shark', 'whale', 'axolotl', 'octopus', 'seahorse', 'crab', 'clownfish', 'turtle'];
 function apply(s, a, p) {
   const inGame = s.seats.includes(p), isHost = p === s.host;
   const need = c => { if (!c) err('Das geht gerade nicht.'); };

@@ -66,7 +66,7 @@ const R3 = (() => {
       gl.bindBuffer(gl.ARRAY_BUFFER, b.pb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(g.p), gl.STATIC_DRAW);
       gl.bindBuffer(gl.ARRAY_BUFFER, b.nb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(g.n), gl.STATIC_DRAW);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, b.ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(g.ix), gl.STATIC_DRAW); return b; };
-    const MESH = { sph: upload(sphere()), tub: upload(tube(1, 1)), tap: upload(tube(1, .7)), con: upload(cone()), box: upload(box()) };
+    const MESH = { sph: upload(sphere()), tub: upload(tube(1, 1)), tap: upload(tube(1, .7)), thn: upload(tube(1, .15)), con: upload(cone()), box: upload(box()) };
     gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK);
     gl.disable(gl.CULL_FACE);
     return { gl, U, aP, aN, MESH, canvas };
@@ -163,7 +163,76 @@ const R3 = (() => {
     root.size = 1.3; root.headY = .95; root.bubbleAt = [0, .7, .35]; root.turn = 1; root.spout = 1;
     return root;
   }
-  const build = (av, seat) => av === 'ray' ? ray(seat) : av === 'shark' ? shark(seat) : av === 'whale' ? whale(seat) : diver(av, seat);
+
+  function axolotl(seat) {
+    const pk = '#ff9fc0', dk = '#ff3f72', bel = '#ffd0df';
+    const gill = (side, k) => G([side * .38, .18 + k * .1 - .1, .2], [0, 0, side * (.9 - k * .45)], [N('tap', dk, [0, 0, 0], [.035, .32, .035], [0, 0, side * -1.2]), N('sph', dk, [side * .28, .1, 0], [.06, .05, .05]), N('sph', dk, [side * .18, .05, 0], [.05, .04, .04])]);
+    const gills = [0, 1, 2].flatMap(k => [gill(-1, k), gill(1, k)]);
+    const leg = (x, z) => G([x, -.25, z], [0, 0, 0], [N('tap', pk, [0, 0, 0], [.06, .22, .06], [0, 0, x > 0 ? -.5 : .5])]);
+    const tail = G([0, 0, -.7], [0, 0, 0], [N('sph', pk, [0, 0, -.25], [.12, .2, .4]), N('sph', bel, [0, .1, -.3], [.03, .14, .38])]);
+    const head = G([0, .05, .45], [0, 0, 0], [N('sph', pk, [0, 0, 0], [.4, .3, .32]), ...gills, eye(-.2, .1, .26, .05, '#1a1a1a'), eye(.2, .1, .26, .05, '#1a1a1a'), N('sph', '#c44a6e', [0, -.08, .3], [.16, .02, .03]), N('sph', '#ff9ab5', [-.25, -.05, .22], [.05, .03, .02]), N('sph', '#ff9ab5', [.25, -.05, .22], [.05, .03, .02])]);
+    const root = G([0, 0, 0], [-.45, 0, 0], [N('sph', pk, [0, 0, 0], [.26, .24, .6]), N('sph', bel, [0, -.1, .05], [.2, .15, .5]), N('sph', seat, [0, .2, -.1], [.1, .05, .2]), head, tail, leg(-.2, .25), leg(.2, .25), leg(-.2, -.3), leg(.2, -.3)]);
+    root.anim = (t, k) => { tail.r[1] = Math.sin(t * 2.2) * .5 * k; head.r[1] = Math.sin(t * 1.1) * .15; gills.forEach((g, i) => { g.r[0] = Math.sin(t * 3 + i) * .25; }); };
+    root.size = .8; root.headY = .55; root.bubbleAt = [0, .25, .7];
+    return root;
+  }
+  function octopus(seat) {
+    const c = '#b85cff', l = '#d9a8ff';
+    const arms = Array.from({ length: 8 }, (_, i) => { const a = i / 8 * Math.PI * 2 + .2, col = i % 2 ? c : '#a94cf0';
+      const segs = Array.from({ length: 6 }, (_, s) => N('sph', s === 5 ? l : col, [0, 0, 0], [.1 - s * .012, .1 - s * .012, .1 - s * .012]));
+      const g = G([Math.cos(a) * .26, -.22, Math.sin(a) * .26], [0, -a, 0], segs); g.segs = segs; return g; });
+    const mantle = G([0, .25, 0], [0, 0, 0], [N('sph', c, [0, .1, -.05], [.45, .55, .45]), N('sph', l, [-.2, .45, .1], [.08, .06, .06]), N('sph', l, [.25, .3, .15], [.06, .05, .05]), N('sph', seat, [0, .5, -.2], [.12, .05, .12])]);
+    const root = G([0, 0, 0], [0, 0, 0], [mantle, ...arms, eye(-.18, .2, .38, .1), eye(.18, .2, .38, .1), N('sph', '#7a2aa8', [0, .02, .42], [.08, .03, .03])]);
+    root.anim = (t, k) => { arms.forEach((g, i) => { let x = 0, y = 0, ang = -1.25; g.segs.forEach((sg, s) => { sg.p = [x, y, 0]; ang += .32 + Math.sin(t * 2.2 + i * .9 + s * .5) * .18 * k; x += Math.cos(ang) * .12 * (1 - s * .07); y -= Math.sin(-ang) * -.12 * (1 - s * .07) * -1; }); }); mantle.s[1] = 1 + Math.sin(t * 2) * .05; };
+    root.size = 1.05; root.headY = .95; root.bubbleAt = [0, .1, .42];
+    return root;
+  }
+  function seahorse(seat) {
+    const c = '#ffb02e', d = '#f08a00';
+    const tailSeg = Array.from({ length: 7 }, (_, i) => { const a = i * .55; return N('sph', i % 2 ? c : d, [Math.sin(a) * .15 * (i / 3), -.5 - i * .1 + (i > 3 ? (i - 3) * .06 : 0), -Math.cos(a) * .05 + (i > 3 ? (i - 3) * .07 : 0)], [.13 - i * .014, .1, .13 - i * .014]); });
+    const fin = G([0, 0, -.18], [0, 0, 0], [N('sph', '#ffe08a', [0, 0, -.05], [.03, .16, .1])]);
+    const head = G([0, .5, .05], [-.4, 0, 0], [N('sph', c, [0, 0, 0], [.17, .18, .18]), N('tub', c, [0, -.02, .12], [.05, .26, .05], [Math.PI / 2 - .2, 0, 0]), N('con', d, [0, .14, -.06], [.05, .14, .05], [-.4, 0, 0]), eye(-.12, .04, .08, .045), eye(.12, .04, .08, .045)]);
+    const root = G([0, 0, 0], [0, 0, 0], [N('sph', c, [0, .15, 0], [.2, .32, .2]), N('sph', '#ffe08a', [0, .1, .1], [.13, .25, .12]), N('sph', c, [0, -.25, -.03], [.16, .25, .16]), N('sph', seat, [0, .22, -.18], [.06, .12, .04]), ...tailSeg, fin, head]);
+    root.anim = (t, k) => { fin.r[1] = Math.sin(t * 9) * .5 * k; head.r[0] = -.4 + Math.sin(t * 1.2) * .1; };
+    root.size = 1.15; root.headY = .85; root.bubbleAt = [0, .48, .45]; root.turn = 1;
+    return root;
+  }
+  function crab(seat) {
+    const c = '#ff5a3c', l = '#ffa07a';
+    const claw = side => G([side * .42, .02, .22], [0, 0, 0], [N('sph', c, [side * .08, .07, .05], [.07, .07, .07]), N('sph', c, [side * .16, .14, .1], [.07, .07, .07]), N('sph', c, [side * .26, .24, .16], [.17, .13, .12]), N('sph', l, [side * .33, .31, .22], [.07, .05, .06])]);
+    const L = claw(-1), R = claw(1);
+    const legs = []; [-1, 1].forEach(sd => [0, 1, 2].forEach(k => legs.push(G([sd * .42, -.05, .05 - k * .17], [0, 0, 0], [N('thn', c, [0, 0, 0], [.04, .4, .04], [0, 0, sd * -.9])]))));
+    const stalk = side => G([side * .12, .18, .25], [0, 0, 0], [N('tub', c, [0, .18, 0], [.025, .18, .025]), eye(0, .22, .02, .06)]);
+    const root = G([0, 0, 0], [0, 0, 0], [N('sph', c, [0, 0, 0], [.5, .22, .36]), N('sph', l, [0, -.08, .05], [.42, .14, .3]), N('sph', seat, [0, .18, -.05], [.15, .05, .12]), N('sph', '#b8321e', [0, -.02, .35], [.12, .03, .03]), L, R, ...legs, stalk(-1), stalk(1)]);
+    root.anim = (t, k) => { L.r[2] = Math.sin(t * 3) * .25 * k; R.r[2] = -Math.sin(t * 3 + 1) * .25 * k; L.kids[3].p[1] = .31 + Math.max(0, Math.sin(t * 6)) * .06; R.kids[3].p[1] = .31 + Math.max(0, Math.sin(t * 6 + 2)) * .06; legs.forEach((g, i) => g.r[0] = Math.sin(t * 5 + i) * .15); };
+    root.size = .6; root.headY = .65; root.bubbleAt = [0, .1, .4];
+    return root;
+  }
+  function clownfish(seat) {
+    const o = '#ff7a1a', w = '#ffffff', b = '#1d1d1d';
+    const band = z => [N('sph', b, [0, 0, z], [.31, .37, .08]), N('sph', w, [0, 0, z], [.315, .375, .06])];
+    const tail = G([0, 0, -.55], [0, 0, 0], [N('sph', o, [0, 0, -.18], [.04, .28, .2]), N('sph', b, [0, 0, -.33], [.035, .26, .05])]);
+    const fin = side => G([side * .25, -.08, .15], [0, 0, 0], [N('sph', o, [side * .12, 0, -.05], [.14, .03, .1])]);
+    const F1 = fin(-1), F2 = fin(1);
+    const root = G([0, 0, 0], [0, 0, 0], [N('sph', o, [0, 0, 0], [.3, .36, .6]), ...band(.28), ...band(-.05), ...band(-.38), N('sph', o, [0, .35, -.05], [.03, .14, .3]), N('sph', seat, [0, .3, .18], [.08, .04, .08]), tail, F1, F2, eye(-.17, .08, .44, .075), eye(.17, .08, .44, .075), N('sph', '#c4401a', [0, -.12, .56], [.07, .03, .03])]);
+    root.anim = (t, k) => { tail.r[1] = Math.sin(t * 4) * .45 * k; F1.r[1] = Math.sin(t * 7) * .5; F2.r[1] = -Math.sin(t * 7) * .5; };
+    root.size = .85; root.headY = .6; root.bubbleAt = [0, -.1, .6]; root.turn = 1;
+    return root;
+  }
+  function turtle(seat) {
+    const g = '#3f9a62', s = '#7cc893', sh = '#2c6e48';
+    const flip = (x, z, front) => G([x, -.05, z], [0, 0, 0], [N('sph', s, [x > 0 ? .22 : -.22, 0, 0], [front ? .32 : .2, .05, front ? .14 : .12], [0, x > 0 ? .4 : -.4, 0])]);
+    const FL = flip(-.45, .3, 1), FR = flip(.45, .3, 1), BL = flip(-.38, -.35), BR = flip(.38, -.35);
+    const head = G([0, .02, .62], [0, 0, 0], [N('sph', s, [0, 0, .12], [.2, .17, .22]), eye(-.12, .06, .28, .05), eye(.12, .06, .28, .05), N('sph', '#2e5e3e', [0, -.05, .32], [.08, .02, .02])]);
+    const plates = [[0, .3, 0], [-.22, .24, .15], [.22, .24, .15], [-.22, .24, -.18], [.22, .24, -.18]].map(p => N('sph', sh, p, [.15, .06, .14]));
+    const root = G([0, 0, 0], [0, 0, 0], [N('sph', g, [0, .05, 0], [.55, .3, .62]), N('sph', '#e8d9a8', [0, -.1, 0], [.5, .12, .56]), ...plates, N('sph', seat, [0, .34, 0], [.08, .04, .08]), head, FL, FR, BL, BR]);
+    root.anim = (t, k) => { const a = Math.sin(t * 1.8) * .5 * k; FL.r[2] = a; FR.r[2] = -a; FL.r[1] = a * .5; FR.r[1] = -a * .5; BL.r[1] = -a * .4; BR.r[1] = a * .4; head.r[1] = Math.sin(t * .8) * .25; };
+    root.size = .8; root.headY = .6; root.bubbleAt = [0, .05, .9]; root.turn = 1;
+    return root;
+  }
+  const MODELS = { ray, shark, whale, axolotl, octopus, seahorse, crab, clownfish, turtle };
+  const build = (av, seat) => MODELS[av] ? MODELS[av](seat) : diver(av, seat);
+  const turns = av => { const n = MODELS[av]; return !!(n && n('#fff').turn); };
 
   /* ---- renderer instance ---- */
   function view(canvas, opts = {}) {
@@ -236,5 +305,5 @@ const R3 = (() => {
     function feet(id) { const e = chars.get(id); return e ? screen(id, [0, -(e.node.size * .85), 0]) : null; }
     return { set, frame, pulse, head, feet, screen, canvas, has: id => chars.has(id) };
   }
-  return { view, DIVERS };
+  return { view, DIVERS, turns };
 })();

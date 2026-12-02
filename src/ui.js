@@ -266,14 +266,14 @@ function meH(me) {
 let RV = null, RV2 = null;
 try { RV = R3.view(document.getElementById('gl'), { cam: { eye: [0, 1.2, 6.6], at: [0, .15, 0], fov: .6 } }); } catch (e) { RV = null; }
 try { RV2 = R3.view(document.getElementById('gl2'), { cam: { eye: [0, .45, 4.4], at: [0, .25, 0], fov: .56 } }); } catch (e) { RV2 = null; }
-const SCALE = { ray: 1, shark: .95, whale: .8 };
+const SCALE = { ray: 1, shark: .95, whale: .8, axolotl: 1.15, octopus: .9, seahorse: 1.35, crab: 1.35, clownfish: 1.15, turtle: 1.05 };
 function slotFor(av, j, k, spread = 1) {
   const box = $('#stagebox') || $('#aqua'), narrow = box && box.clientWidth < 620;
   const a = k === 1 ? 0 : (-1 + 2 * j / (k - 1)) * (k === 2 ? .7 : .95) * spread;
-  const x = Math.sin(a) * (narrow ? 1.9 : 3.4), z = -Math.cos(a) * 1.2 + .2, turn = av === 'shark' || av === 'whale';
+  const x = Math.sin(a) * (narrow ? 1.9 : 3.4), z = -Math.cos(a) * 1.2 + .2, turn = R3.turns(av);
   const lift = narrow && k > 2 && j % 2 ? .55 : 0;
   const s = (SCALE[av] || 1) * (narrow ? .62 : .82) * (av[0] === 'd' ? .9 : 1);
-  return { pos: [x, (av === 'ray' ? 1.45 : av === 'whale' ? 1.5 : 1.4) + lift, z], yaw: turn ? (x < -.3 ? .95 : x > .3 ? -.95 : .7) : -x * .1, scale: s };
+  return { pos: [x, (av === 'ray' ? 1.45 : av === 'whale' ? 1.5 : av === 'axolotl' ? 1.15 : av === 'crab' ? 1.6 : 1.4) + lift, z], yaw: turn ? (x < -.3 ? .95 : x > .3 ? -.95 : .7) : -x * .1, scale: s };
 }
 function sync3d() {
   if (RV) {
@@ -285,7 +285,7 @@ function sync3d() {
   if (RV2) {
     const me = who(), av = G && G.players[me] ? G.players[me].av : myAv();
     const c = G && G.seats.includes(me) ? seatColor(me) : '#7ee0ff';
-    RV2.set([{ id: 'me', av, color: c, pos: [0, av === 'whale' ? .45 : .3, 0], yaw: av === 'shark' || av === 'whale' ? .8 : 0, scale: av === 'whale' ? .8 : 1, active: G && curActor() === me }]);
+    RV2.set([{ id: 'me', av, color: c, pos: [0, av === 'whale' ? .45 : av === 'crab' ? .6 : .3, 0], yaw: R3.turns(av) ? .8 : 0, scale: (SCALE[av] || 1) * (av === 'whale' ? 1 : .95), active: G && curActor() === me }]);
   }
 }
 function fitCanvas(cv, el) {

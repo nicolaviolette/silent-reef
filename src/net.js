@@ -203,7 +203,7 @@ function saveNick() {
   LS.set('tc-nick', v); return v;
 }
 function startLocal(n) {
-  const ids = ['L1', 'L2', 'L3', 'L4', 'L5'].slice(0, n), names = ['Ada', 'Ben', 'Cleo', 'Dana', 'Emil'], avs = [myAv(), 'shark', 'd3', 'whale', 'ray'];
+  const ids = ['L1', 'L2', 'L3', 'L4', 'L5'].slice(0, n), names = ['Ada', 'Ben', 'Cleo', 'Dana', 'Emil'], avs = [myAv(), 'axolotl', 'crab', 'clownfish', 'turtle'];
   const g = E.newGame('PROBE', ids[0], LS.get('tc-nick') || names[0], avs[0]);
   ids.slice(1).forEach((p, i) => E.apply(g, { type: 'join', nick: names[i + 1], av: avs[i + 1] }, p));
   LOCAL = true; CODE = 'PROBE'; G = g; VIEW = ids[0]; AUTO = true; render();

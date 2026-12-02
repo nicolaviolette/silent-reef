@@ -2,7 +2,7 @@
 from pathlib import Path
 root = Path(__file__).parent
 src = lambda n: (root / 'src' / n).read_text(encoding='utf-8')
-js = '\n'.join(src(n) for n in ['base.js', 'fx.js', 'r3.js', 'avatars.js', 'net.js', 'misc.js', 'ui.js', 'events.js', 'connect.js'])
+js = '\n'.join(src(n) for n in ['sea.js', 'base.js', 'fx.js', 'r3.js', 'avatars.js', 'net.js', 'misc.js', 'ui.js', 'events.js', 'connect.js'])
 page = f'''<!DOCTYPE html>
 <html lang="de">
 <head>

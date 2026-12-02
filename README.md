@@ -17,7 +17,7 @@ Die Browser verbinden sich direkt miteinander (WebRTC über [PeerJS](https://pee
 
 - 63 Aufträge (als Kartenbilder dargestellt), 30 Tauchgänge in der Expedition und ein freies Spiel mit wählbarer Schwierigkeit
 - Sonderregeln: trübes Wasser, knappe Luft, Stille, wechselnde Sicht, Luftvorrat (Zeitlimit), Signalboje
-- 3D-Figuren, die im Wasser schweben: acht Taucher mit verschiedenen Gesichtern, Rochen, Hai und Wal (eigene kleine WebGL-Engine, keine Bibliothek)
+- 3D-Figuren, die im Wasser schweben: acht Taucher mit verschiedenen Gesichtern, Rochen, Hai, Wal, Axolotl, Oktopus, Seepferdchen, Krabbe, Clownfisch und Schildkröte (eigene kleine WebGL-Engine, keine Bibliothek)
 - Neben jeder Figur: ihre Aufträge, ihr Handzeichen als Sprechblase und der Stapel gewonnener Stiche
 - Funkkanal (Chat) mit Emoji-Reaktionen, Tauchertafel zum Malen – als Flaschenpost schicken oder mit dem Kugelfisch werfen
 - Zufällige Perlen und Schatztruhen zum Schnappen, vorbeischwimmende Schildkröte, fliegende Karten, Sounds, Konfetti und Auszeichnungen
