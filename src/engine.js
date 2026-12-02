@@ -202,7 +202,7 @@ function newGame(code, hostId, nick, av) {
     book: {}, stats: { free: 0, freeWon: 0 }, log: [] };
 }
 const nick = (s, p) => (s.players[p] || {}).nick || 'Taucher';
-const log = (s, t) => { s.log.push({ t, at: Date.now() }); if (s.log.length > 40) s.log.shift(); };
+const log = (s, t) => { s.log.push({ t, at: Date.now() }); if (s.log.length > 40) s.log.shift(); chatPush(s, { sys: 1, t }); };
 const err = m => { throw new Error(m); };
 const bookKey = s => s.cfg.mode === 'free' ? 'free' : String(s.cfg.mission);
 
@@ -307,7 +307,8 @@ function evaluate(s) {
     if (!r && x.final) r = F;
     t.st = r;
     if (r === F && !fail) fail = `${nick(s, t.owner)}: „${taskText(t.id)}“ ist gescheitert.`;
-    if (r === D) log(s, `✓ ${nick(s, t.owner)}: ${taskShort(t.id)} erfüllt.`);
+    if (r === D) { log(s, `✓ ${nick(s, t.owner)}: ${taskShort(t.id)} erfüllt.`); fx(s, { k: 'task', p: t.owner, ok: 1, tid: t.id }); }
+    if (r === F) fx(s, { k: 'task', p: t.owner, ok: 0, tid: t.id });
   }
   if (s.rule && !s.ruleSt) {
     let r = RULES[s.rule].ev(x); if (!r && x.final) r = F;
@@ -322,7 +323,18 @@ function end(s, win, why) {
   const b = s.book[bookKey(s)];
   if (win && b) b.done = true;
   if (win && s.cfg.mode === 'free') s.stats.freeWon++;
+  fx(s, { k: win ? 'win' : 'lose' });
   log(s, win ? 'Geschafft! ' + why : 'Gescheitert. ' + why);
+}
+
+/* ---------- chat, effects, stats ---------- */
+function chatPush(s, m) { s.chat = s.chat || []; m.at = Date.now(); s.cn = (s.cn || 0) + 1; m.id = s.cn; s.chat.push(m); if (s.chat.length > 60) s.chat.shift(); }
+function fx(s, e) { s.fxn = (s.fxn || 0) + 1; e.id = s.fxn; e.at = Date.now(); s.fx = (s.fx || []).concat(e).slice(-8); return e.id; }
+function stat(s, p, k, n = 1) { s.stat = s.stat || {}; s.stat[p] = s.stat[p] || {}; s.stat[p][k] = (s.stat[p][k] || 0) + n; }
+function cleanStrokes(d) {
+  if (!Array.isArray(d)) return []; const out = []; let tot = 0;
+  for (const st of d.slice(0, 300)) { if (!Array.isArray(st) || st.length < 4) continue; const a = st.slice(0, 2000).map(v => Math.max(0, Math.min(1000, Math.round(+v || 0)))); a[0] = Math.min(3, a[0]); a[1] = Math.min(1, a[1]); if (a.length % 2) a.pop(); tot += a.length; if (tot > 8000) break; out.push(a); }
+  return out;
 }
 
 /* ---------- actions ---------- */
@@ -428,6 +440,28 @@ function apply(s, a, p) {
     case 'next': need(inGame && s.phase === 'end' && s.cfg.mode === 'camp' && s.cfg.mission < 30); s.cfg.mission++; return startAttempt(s, false);
     case 'lobby': need(isHost); s.phase = 'lobby'; s.open = true; s.result = null; return;
     case 'host': need(inGame); s.host = p; log(s, `${nick(s, p)} ist jetzt Gastgeber.`); return;
+    case 'chat': {
+      need(s.players[p]);
+      const text = String(a.text || '').replace(/\s+/g, ' ').trim().slice(0, 200); if (!text) return;
+      s.lastc = s.lastc || {}; if (Date.now() - (s.lastc[p] || 0) < 600) err('Nicht so schnell!'); s.lastc[p] = Date.now();
+      chatPush(s, { p, t: text }); return;
+    }
+    case 'react': { need(s.players[p] && Number.isInteger(a.i) && a.i >= 0 && a.i < 8); stat(s, p, 'react'); fx(s, { k: 'react', p, i: a.i }); return; }
+    case 'note': {
+      need(inGame && s.seats.includes(a.to) && a.to !== p && (a.kind === 'bottle' || a.kind === 'puffer'));
+      const d = cleanStrokes(a.d); if (!d.length) err('Die Tafel ist leer.');
+      s.lastn = s.lastn || {}; if (Date.now() - (s.lastn[p] || 0) < 2500) err('Kurz durchatmen …'); s.lastn[p] = Date.now();
+      stat(s, p, a.kind === 'puffer' ? 'throw' : 'bottle'); if (a.kind === 'puffer') stat(s, a.to, 'hit');
+      const id = fx(s, { k: 'note', p, to: a.to, kind: a.kind, d });
+      chatPush(s, { p, note: id, to: a.to, kind: a.kind }); return;
+    }
+    case 'spawn': { need(isHost && (s.phase === 'play' || s.phase === 'assign') && !(s.ev && s.ev.on)); s.evn = (s.evn || 0) + 1; s.ev = { id: s.evn, on: true, kind: a.kind === 'chest' ? 'chest' : 'pearl', x: Math.max(8, Math.min(92, +a.x || 50)), y: Math.max(12, Math.min(70, +a.y || 40)), until: Date.now() + 22000 }; fx(s, { k: 'spawn', ev: s.ev }); return; }
+    case 'grab': {
+      need(inGame && s.ev && s.ev.on && s.ev.id === a.id);
+      s.ev.on = false; const n = s.ev.kind === 'chest' ? 3 : 1; s.pearls = s.pearls || {}; s.pearls[p] = (s.pearls[p] || 0) + n; stat(s, p, 'pearl', n);
+      fx(s, { k: 'grab', p, id: a.id, n, kind: s.ev.kind }); chatPush(s, { sys: 1, t: `${nick(s, p)} hat ${n === 1 ? 'eine Perle' : 'eine Schatztruhe mit 3 Perlen'} geschnappt!` }); return;
+    }
+    case 'despawn': { need(isHost && s.ev && s.ev.on && s.ev.id === a.id); s.ev.on = false; fx(s, { k: 'gone', id: a.id, kind: s.ev.kind }); return; }
     default: err('Unbekannte Aktion.');
   }
 }

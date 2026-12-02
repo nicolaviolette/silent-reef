@@ -15,13 +15,16 @@ Die Browser verbinden sich direkt miteinander (WebRTC über [PeerJS](https://pee
 
 ## Inhalt
 
-- 63 Aufträge, 30 Tauchgänge in der Expedition und ein freies Spiel mit wählbarer Schwierigkeit
+- 63 Aufträge (als Kartenbilder dargestellt), 30 Tauchgänge in der Expedition und ein freies Spiel mit wählbarer Schwierigkeit
 - Sonderregeln: trübes Wasser, knappe Luft, Stille, wechselnde Sicht, Luftvorrat (Zeitlimit), Signalboje
-- 3D-Tisch, Figuren mit verschiedenen Gesichtern sowie Rochen, Hai und Wal, Übersicht über die Aufträge aller Spieler
+- 3D-Figuren, die im Wasser schweben: acht Taucher mit verschiedenen Gesichtern, Rochen, Hai und Wal (eigene kleine WebGL-Engine, keine Bibliothek)
+- Neben jeder Figur: ihre Aufträge, ihr Handzeichen als Sprechblase und der Stapel gewonnener Stiche
+- Funkkanal (Chat) mit Emoji-Reaktionen, Tauchertafel zum Malen – als Flaschenpost schicken oder mit dem Kugelfisch werfen
+- Zufällige Perlen und Schatztruhen zum Schnappen, vorbeischwimmende Schildkröte, fliegende Karten, Sounds, Konfetti und Auszeichnungen
 
 ## Entwicklung
 
-Der Quelltext liegt in `src/`. Die Spiellogik steckt in `src/engine.js`, Oberfläche und Netzwerk in `src/app.html`. Nach Änderungen baust du die Seite mit:
+Der Quelltext liegt in `src/`: Spiellogik in `engine.js`, 3D-Figuren in `r3.js`, Netzwerk in `net.js` und `connect.js`, Oberfläche in `ui.js`, `events.js`, `style.css` und `body.html`, Sounds und Effekte in `fx.js`. Nach Änderungen baust du die Seite mit:
 
 ```
 python3 build.py
